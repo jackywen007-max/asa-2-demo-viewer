@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASA 2.0 UI/UX Ideation</title>
+<style>
+:root{font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:#1b2330;background:#f1f4fa}
+body{margin:0;min-height:100dvh;display:grid;place-items:center}
+main{box-sizing:border-box;width:min(440px,calc(100% - 32px));padding:36px;background:#fff;border-radius:24px;box-shadow:0 12px 44px #16274914}
+h1{font-size:28px;letter-spacing:-.04em;margin:0 0 22px}label{display:block;margin-bottom:8px}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border-radius:12px}
+input{border:1px solid #aebbd0}button{margin-top:12px;border:0;background:#23478c;color:#fff;cursor:pointer}
+button:disabled{opacity:.65}#status{margin:12px 0 0;color:#46536a;min-height:1.3em}
+iframe{display:block;width:100%;height:100dvh;border:0}
+</style>
+</head>
+<body>
+<main>
+<h1>ASA 2.0 UI/UX Ideation</h1>
+<form>
+<label for="password">演示密码</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button>打开演示</button>
+<p id="status" role="status"></p>
+</form>
+</main>
+<script>
+const form = document.querySelector('form');
+const input = document.querySelector('#password');
+const button = form.querySelector('button');
+const statusLine = document.querySelector('#status');
+let encrypted;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  button.disabled = true;
+  statusLine.textContent = '正在解锁演示…';
+  try {
+    if (!encrypted) {
+      const result = await fetch('./asa.enc');
+      if (!result.ok) throw new Error('asset');
+      encrypted = new Uint8Array(await result.arrayBuffer());
+    }
+    const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      {name:'PBKDF2', salt:encrypted.subarray(0,16), iterations:600000, hash:'SHA-256'},
+      secret, {name:'AES-GCM', length:256}, false, ['decrypt']
+    );
+    const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:encrypted.subarray(16,28)}, key, encrypted.subarray(28));
+    input.value = '';
+    const viewer = document.createElement('iframe');
+    viewer.title = 'ASA 2.0 交互演示';
+    viewer.allow = 'microphone';
+    viewer.src = URL.createObjectURL(new Blob([bytes], {type:'text/html;charset=utf-8'}));
+    document.body.replaceChildren(viewer);
+  } catch (error) {
+    statusLine.textContent = error.name === 'OperationError' ? '密码不正确，请重试。' : '演示加载失败，请刷新重试。';
+    input.select();
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
