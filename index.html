@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASA 2.0 UI/UX Ideation</title>
+<title>ASA 3.0 UI/UX Ideation</title>
 <style>
 :root{font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:#1b2330;background:#f1f4fa}
 body{margin:0;min-height:100dvh;display:grid;place-items:center}
@@ -17,7 +17,7 @@ iframe{display:block;width:100%;height:100dvh;border:0}
 </head>
 <body>
 <main>
-<h1>ASA 2.0 UI/UX Ideation</h1>
+<h1>ASA 3.0 UI/UX Ideation</h1>
 <form>
 <label for="password">演示密码</label>
 <input id="password" name="password" type="password" autocomplete="current-password" required>
@@ -49,7 +49,7 @@ form.addEventListener('submit', async event => {
     const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:encrypted.subarray(16,28)}, key, encrypted.subarray(28));
     input.value = '';
     const viewer = document.createElement('iframe');
-    viewer.title = 'ASA 2.0 交互演示';
+    viewer.title = 'ASA 3.0 交互演示';
     viewer.allow = 'microphone';
     viewer.src = URL.createObjectURL(new Blob([bytes], {type:'text/html;charset=utf-8'}));
     document.body.replaceChildren(viewer);
